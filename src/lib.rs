@@ -54,7 +54,8 @@ mod pyqwest {
     use common::decompress::{BrotliDecompressor, ZstdDecompressor};
     #[pymodule_export]
     use common::{
-        headername::HttpHeaderName, httpversion::HTTPVersion, proxy::Proxy, FullResponse,
+        headername::HttpHeaderName, http2settings::Http2Settings, httpversion::HTTPVersion,
+        proxy::Proxy, FullResponse,
     };
     #[pymodule_export]
     use headers::Headers;

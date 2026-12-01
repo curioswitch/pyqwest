@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from pyqwest import HTTPTransport, SyncHTTPTransport
+from pyqwest import HTTP2Settings, HTTPTransport, SyncHTTPTransport
 
 
 def test_invalid_client_cert(client_type: str) -> None:
@@ -107,3 +107,27 @@ def test_sync_transport_invalid_option() -> None:
 
     with pytest.raises(ValueError, match="non-negative"):
         SyncHTTPTransport(tcp_keepalive_interval=-10)
+
+
+def test_http2_settings_defaults() -> None:
+    settings = HTTP2Settings()
+    assert settings.stream_window_size == 4 * 1024 * 1024
+    assert settings.connection_window_size == 1024 * 1024 * 1024
+    assert repr(settings) == (
+        "HTTP2Settings(stream_window_size=4194304, connection_window_size=1073741824)"
+    )
+
+
+@pytest.mark.parametrize("size", [0, -1, 2**31, 2**40])
+@pytest.mark.parametrize("name", ["stream_window_size", "connection_window_size"])
+def test_http2_settings_invalid_window_size(name: str, size: int) -> None:
+    with pytest.raises(ValueError, match=f"{name} must be between 1 and 2147483647"):
+        HTTP2Settings(**{name: size})
+
+
+def test_http2_settings_max_window_size() -> None:
+    settings = HTTP2Settings(
+        stream_window_size=2**31 - 1, connection_window_size=2**31 - 1
+    )
+    assert settings.stream_window_size == 2**31 - 1
+    assert settings.connection_window_size == 2**31 - 1

@@ -6,6 +6,7 @@ use pyo3::exceptions::PyRuntimeError;
 use pyo3::sync::PyOnceLock;
 use pyo3::{prelude::*, IntoPyObjectExt as _};
 
+use crate::common::http2settings::Http2Settings;
 use crate::common::httpversion::HTTPVersion;
 use crate::pyerrors;
 use crate::shared::constants::Constants;
@@ -44,6 +45,7 @@ impl SyncHttpTransport {
         tls_key = None,
         tls_cert = None,
         http_version = None,
+        http2_settings = None,
         proxy = None,
         uds = None,
         timeout = None,
@@ -73,6 +75,7 @@ impl SyncHttpTransport {
         tls_key: Option<&[u8]>,
         tls_cert: Option<&[u8]>,
         http_version: Option<Bound<'_, HTTPVersion>>,
+        http2_settings: Option<Bound<'_, Http2Settings>>,
         proxy: Option<Bound<'_, PyAny>>,
         uds: Option<PathBuf>,
         timeout: Option<f64>,
@@ -104,6 +107,7 @@ impl SyncHttpTransport {
             tls_key,
             tls_cert,
             http_version,
+            http2_settings,
             proxy,
             uds,
             timeout,

@@ -495,6 +495,40 @@ class Proxy:
                     both http and https requests are proxied.
         """
 
+@final
+class HTTP2Settings:
+    """Settings for HTTP/2 connections."""
+
+    def __init__(
+        self,
+        *,
+        stream_window_size: int = 4194304,
+        connection_window_size: int = 1073741824,
+    ) -> None:
+        """Creates a new HTTP2Settings object.
+
+        Args:
+            stream_window_size: The flow control window of each stream in bytes, the
+                                most response data the server can send on a stream
+                                before the application reads it. Defaults to 4 MiB.
+            connection_window_size: The flow control window of each connection in bytes,
+                                    the most response data the server can send on all
+                                    streams of a connection before the application reads
+                                    it. Response data that has not been read holds this
+                                    window, so it is generally set much larger than
+                                    stream_window_size to keep a few unread responses
+                                    from blocking every other stream on the connection.
+                                    Defaults to 1 GiB.
+        """
+
+    @property
+    def stream_window_size(self) -> int:
+        """The flow control window of each stream in bytes."""
+
+    @property
+    def connection_window_size(self) -> int:
+        """The flow control window of each connection in bytes."""
+
 @runtime_checkable
 class Transport(Protocol):
     """Protocol for asynchronous HTTP transport implementations.
@@ -521,6 +555,7 @@ class HTTPTransport:
         tls_key: bytes | None = None,
         tls_cert: bytes | None = None,
         http_version: HTTPVersion | None = None,
+        http2_settings: HTTP2Settings | None = None,
         proxy: str | Proxy | Sequence[str | Proxy] | None = None,
         uds: str | os.PathLike[str] | None = None,
         timeout: float | None = None,
@@ -559,6 +594,8 @@ class HTTPTransport:
             http_version: The HTTP version to use for requests. If unset, HTTP/1 is used for
                           plaintext and ALPN negotiates the version for TLS connections
                           which typically means HTTP/2 if the server supports it.
+            http2_settings: Settings for HTTP/2 connections. If unset, the defaults of
+                            HTTP2Settings are used.
             proxy: A proxy to send requests through. A URL string such as
                    "http://localhost:8030" proxies all requests, equivalent to
                    Proxy(url). Pass a Proxy object to configure authentication,
@@ -1052,6 +1089,7 @@ class SyncHTTPTransport:
         tls_key: bytes | None = None,
         tls_cert: bytes | None = None,
         http_version: HTTPVersion | None = None,
+        http2_settings: HTTP2Settings | None = None,
         proxy: str | Proxy | Sequence[str | Proxy] | None = None,
         uds: str | os.PathLike[str] | None = None,
         timeout: float | None = None,
@@ -1090,6 +1128,8 @@ class SyncHTTPTransport:
             http_version: The HTTP version to use for requests. If unset, HTTP/1 is used for
                           plaintext and ALPN negotiates the version for TLS connections
                           which typically means HTTP/2 if the server supports it.
+            http2_settings: Settings for HTTP/2 connections. If unset, the defaults of
+                            HTTP2Settings are used.
             proxy: A proxy to send requests through. A URL string such as
                    "http://localhost:8030" proxies all requests, equivalent to
                    Proxy(url). Pass a Proxy object to configure authentication,

@@ -14,6 +14,7 @@ use pyo3::{
 
 use crate::{
     common::{
+        http2settings::Http2Settings,
         httpversion::HTTPVersion,
         proxy::{proxy_from_url, Proxy},
     },
@@ -31,6 +32,7 @@ pub(crate) struct ClientParams<'a> {
     pub(crate) tls_key: Option<&'a [u8]>,
     pub(crate) tls_cert: Option<&'a [u8]>,
     pub(crate) http_version: Option<Bound<'a, HTTPVersion>>,
+    pub(crate) http2_settings: Option<Bound<'a, Http2Settings>>,
     pub(crate) proxy: Option<Bound<'a, PyAny>>,
     pub(crate) uds: Option<PathBuf>,
     pub(crate) timeout: Option<f64>,
@@ -71,6 +73,10 @@ pub(crate) fn new_reqwest_client(params: ClientParams) -> PyResult<(reqwest::Cli
             }
         }
     }
+    builder = match &params.http2_settings {
+        Some(settings) => settings.get().apply(builder),
+        None => Http2Settings::default().apply(builder),
+    };
     if let Some(ca_cert) = params.tls_ca_cert {
         let certs = reqwest::Certificate::from_pem_bundle(ca_cert)
             .map_err(|e| PyValueError::new_err(format!("Failed to parse CA certificate: {e}")))?;
@@ -265,6 +271,7 @@ pub(crate) fn get_default_reqwest_client(
                 tls_cert: None,
                 tls_include_system_certs: true,
                 http_version: None,
+                http2_settings: None,
                 proxy: None,
                 uds: None,
                 timeout: None,

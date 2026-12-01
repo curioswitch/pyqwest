@@ -200,6 +200,33 @@ async def _redirect(
     await send({"type": "http.response.body", "body": b"", "more_body": False})
 
 
+async def _bytes(
+    scope: HTTPScope, _receive: ASGIReceiveCallable, send: ASGISendCallable
+) -> None:
+    # /bytes?size=N responds with N zero bytes, sent in 64 KiB chunks.
+    query = scope["query_string"].decode()
+    remaining = int(query.removeprefix("size=")) if query.startswith("size=") else 0
+    await send(
+        {
+            "type": "http.response.start",
+            "status": 200,
+            "headers": [(b"content-length", str(remaining).encode())],
+            "trailers": False,
+        }
+    )
+    chunk = bytes(65536)
+    while remaining > 0:
+        size = min(remaining, len(chunk))
+        remaining -= size
+        await send(
+            {
+                "type": "http.response.body",
+                "body": chunk[:size],
+                "more_body": remaining > 0,
+            }
+        )
+
+
 async def app(
     scope: Scope, receive: ASGIReceiveCallable, send: ASGISendCallable
 ) -> None:
@@ -221,6 +248,8 @@ async def app(
             await _get_cookie(scope, receive, send)
         case "/redirect":
             await _redirect(scope, receive, send)
+        case "/bytes":
+            await _bytes(scope, receive, send)
         case _:
             await send(
                 {

@@ -4,6 +4,7 @@ __all__ = [
     "Client",
     "ConnectTimeout",
     "FullResponse",
+    "HTTP2Settings",
     "HTTPHeaderName",
     "HTTPTransport",
     "HTTPVersion",
@@ -38,6 +39,7 @@ from ._multipart import Multipart, Part, SyncMultipart, SyncPart
 from ._pyqwest import (
     FullResponse,
     Headers,
+    HTTP2Settings,
     HTTPHeaderName,
     HTTPTransport,
     HTTPVersion,
