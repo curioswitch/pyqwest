@@ -16,7 +16,7 @@ bytes = "1.12.2"
 errors = "0.1.0"
 futures-core = "0.3.34"
 futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
-h2 = "0.4.20"
+h2 = "0.4.21"
 h3 = "0.0.8"
 http = "1.5.0"
 http-body = "1.1.0"
@@ -43,7 +43,7 @@ reqwest = {
 tokio = { version = "1.54.0", features = ["macros", "rt-multi-thread", "sync"] }
 tokio-stream = "0.1.19"
 url = "2.5.9"
-zstd = "0.14.4"
+zstd = "0.14.5"
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
 socket2 = { version = "0.6.5", features = ["all"] }
