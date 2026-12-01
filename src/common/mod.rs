@@ -17,6 +17,8 @@ use crate::{
 pub(crate) mod decompress;
 /// An enum type corresponding to HTTP header names.
 pub(crate) mod headername;
+/// Settings for HTTP/2 connections.
+pub(crate) mod http2settings;
 /// An enum type corresponding to HTTP versions.
 pub(crate) mod httpversion;
 /// A type describing a proxy for transports to route requests through.
