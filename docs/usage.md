@@ -430,7 +430,7 @@ To instead receive `301` or `302` responses directly, set `follow_redirects=Fals
 
 A request that exceeds `max_redirects` fails with `pyqwest.TooManyRedirects`.
 
-When using pyqwest as an httpx transport, you may prefer to disable `follow_redirects`
+When using pyqwest as an httpx or httpx2 transport, you may prefer to disable `follow_redirects`
 so HTTPX handles them as usual, notably filling `response.history`.
 
 ## Logging

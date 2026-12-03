@@ -29,6 +29,7 @@ while presenting a familiar Pythonic API.
 - Client-side DNS load balancing
 - Production-ready features like flexible middleware and built-in observability
 - An [adapter](api.md#httpx-adapter) to allow dropping into existing codebases using [HTTPX](https://www.python-httpx.org/)
+  or its fork [httpx2](https://github.com/pydantic/httpx2)
 
 ## Quickstart
 
@@ -69,9 +70,9 @@ a shared connection pool and are safe to use for production.
     print(len(response.content))
     ```
 
-If you are already using HTTPX, you can initialize clients with either `pyqwest.httpx.PyQwestTransport`
-or `pyqwest.httpx.AsyncPyQwestTransport` to enable all the features of pyqwest without changing
-your business logic.
+If you are already using HTTPX, you can initialize clients with either `pyqwest.httpx.PyqwestTransport`
+or `pyqwest.httpx.AsyncPyqwestTransport` to enable all the features of pyqwest without changing
+your business logic. For httpx2, use the same classes from `pyqwest.httpx2` instead.
 
 Check out the [API reference](https://curioswitch.github.io/pyqwest/api/) page for all the available APIs.
 
