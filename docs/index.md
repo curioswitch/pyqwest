@@ -28,7 +28,7 @@ while presenting a familiar Pythonic API.
 - A fully-typed, Pythonic API - no runtime-checked union types
 - Client-side DNS load balancing
 - Production-ready features like flexible middleware and built-in observability
-- An [adapter](api.md#httpx-adapter) to allow dropping into existing codebases using [HTTPX](https://www.python-httpx.org/)
+- An [adapter](./reference/httpx.md) to allow dropping into existing codebases using [HTTPX](https://www.python-httpx.org/)
 
 ## Quickstart
 
@@ -80,4 +80,5 @@ Check out the [API reference](https://curioswitch.github.io/pyqwest/api/) page f
 pyqwest was created out of a desire to bring bidirectional streaming and HTTP/2 trailers to Python HTTP
 clients to allow using the gRPC protocol with standard applications - it powers the gRPC client functionality
 in [connect-python](https://github.com/connectrpc/connect-python). While developing it, we have found it to
-be a very fast, stable, production-ready client for any workload.
+be a very fast, stable, production-ready client for any workload. Built-in support for OTel and DNS client-side
+load balancing are currently fairly unique.

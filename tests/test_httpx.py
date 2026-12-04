@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib
 import logging
 import socket
 import threading
@@ -28,8 +29,8 @@ from pyqwest import (
     Transport,
     WriteError,
 )
+from pyqwest._httpx_shared import convert_headers, convert_timeout
 from pyqwest.httpx import AsyncPyqwestTransport, PyqwestTransport
-from pyqwest.httpx._transport import convert_headers, convert_timeout
 from pyqwest.testing import ASGITransport, WSGITransport
 
 from ._util import (
@@ -40,6 +41,7 @@ from ._util import (
     TRUNCATED_CHUNKED_RESPONSE,
     TRUNCATED_RESPONSE,
     raw_server,
+    run_child,
 )
 
 if TYPE_CHECKING:
@@ -51,6 +53,26 @@ if TYPE_CHECKING:
 
 # AsyncPyqwestTransport uses asyncio for timeouts and thread handoff.
 pytestmark = pytest.mark.asyncio_only
+
+
+@pytest.fixture(autouse=True, params=["httpx", "httpx2"])
+def library(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> str:
+    # The httpx and httpx2 adapters share their implementation, so run every
+    # test against both by rebinding the names the tests use.
+    name = cast("str", request.param)
+    adapter = importlib.import_module(f"pyqwest.{name}")
+    monkeypatch.setitem(globals(), "httpx", importlib.import_module(name))
+    monkeypatch.setitem(
+        globals(), "AsyncPyqwestTransport", adapter.AsyncPyqwestTransport
+    )
+    monkeypatch.setitem(globals(), "PyqwestTransport", adapter.PyqwestTransport)
+    return name
+
+
+def test_without_other_library(library: str) -> None:
+    # Each adapter must work without the other library installed. Blocking an
+    # import needs a fresh interpreter.
+    run_child("_httpx_child.py", library, prints="hello")
 
 
 async def echo_app(
