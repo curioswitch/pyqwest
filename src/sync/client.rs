@@ -1,6 +1,5 @@
 use pyo3::{prelude::*, IntoPyObjectExt as _};
 
-use crate::headers::Headers;
 use crate::shared::constants::Constants;
 use crate::shared::validation::validate_timeout;
 use crate::sync::request::SyncRequest;
@@ -46,7 +45,7 @@ impl SyncClient {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         timeout: Option<f64>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
@@ -58,7 +57,7 @@ impl SyncClient {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         content: Option<Bound<'py, PyAny>>,
         timeout: Option<f64>,
         params: Option<Bound<'py, PyAny>>,
@@ -71,7 +70,7 @@ impl SyncClient {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         timeout: Option<f64>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
@@ -83,7 +82,7 @@ impl SyncClient {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         timeout: Option<f64>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
@@ -95,7 +94,7 @@ impl SyncClient {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         timeout: Option<f64>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
@@ -107,7 +106,7 @@ impl SyncClient {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         content: Option<Bound<'py, PyAny>>,
         timeout: Option<f64>,
         params: Option<Bound<'py, PyAny>>,
@@ -120,7 +119,7 @@ impl SyncClient {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         content: Option<Bound<'py, PyAny>>,
         timeout: Option<f64>,
         params: Option<Bound<'py, PyAny>>,
@@ -134,7 +133,7 @@ impl SyncClient {
         py: Python<'py>,
         method: &str,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         content: Option<Bound<'py, PyAny>>,
         timeout: Option<f64>,
         params: Option<Bound<'py, PyAny>>,
@@ -145,9 +144,6 @@ impl SyncClient {
         } else {
             None
         };
-        let headers = headers
-            .map(|headers| Headers::coerce(py, &headers))
-            .transpose()?;
         let request = SyncRequest::new(py, method, url, headers, content, params, &self.constants)?;
         match &self.transport {
             Transport::Http(transport) => transport.do_execute(py, &request),
@@ -166,7 +162,7 @@ impl SyncClient {
         py: Python<'py>,
         method: &str,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         content: Option<Bound<'py, PyAny>>,
         timeout: Option<f64>,
         params: Option<Bound<'py, PyAny>>,
@@ -177,9 +173,6 @@ impl SyncClient {
         } else {
             None
         };
-        let headers = headers
-            .map(|headers| Headers::coerce(py, &headers))
-            .transpose()?;
         let request = SyncRequest::new(py, method, url, headers, content, params, &self.constants)?;
         let response = match &self.transport {
             Transport::Http(transport) => transport.do_stream(py, &request)?.into_pyobject(py),

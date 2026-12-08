@@ -51,16 +51,44 @@ impl Headers {
         }
     }
 
-    /// Returns a copy of these headers with the content-type header set to the
-    /// given value. Any existing content-type must be multipart/form-data and
-    /// is replaced.
-    pub(crate) fn copy_with_content_type(
-        &self,
+    /// Creates headers from anything `Headers(obj)` accepts, copying `obj` if
+    /// it is already a `Headers`.
+    pub(crate) fn copy_from(py: Python<'_>, obj: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
+        let Some(obj) = obj else {
+            return Ok(Headers::empty());
+        };
+        let Ok(headers) = obj.cast::<Headers>() else {
+            return Headers::py_new(Some(obj.clone()));
+        };
+        let src = headers.get().store.lock_py_attached(py).unwrap();
+        // Room for a content-type added for the request content.
+        let mut store: HeaderMap<PyHeaderValue> = HeaderMap::with_capacity(src.len() + 1);
+        for (name, value) in src.iter() {
+            store.append(name, value.clone_ref(py));
+        }
+        Ok(Headers {
+            store: Mutex::new(store),
+        })
+    }
+
+    /// Sets the content-type header if it is not already set.
+    pub(crate) fn set_default_content_type(&mut self, content_type: HeaderValue) {
+        self.store
+            .get_mut()
+            .unwrap()
+            .entry(header::CONTENT_TYPE)
+            .or_insert_with(|| PyHeaderValue::from_http(content_type));
+    }
+
+    /// Sets the content-type header for multipart content, replacing any
+    /// existing one. Fails if the existing one is not multipart/form-data.
+    pub(crate) fn set_multipart_content_type(
+        &mut self,
         py: Python<'_>,
         content_type: &Bound<'_, PyString>,
-    ) -> PyResult<Self> {
-        let src = self.store.lock_py_attached(py).unwrap();
-        if let Some(existing) = src.get(header::CONTENT_TYPE) {
+    ) -> PyResult<()> {
+        let store = self.store.get_mut().unwrap();
+        if let Some(existing) = store.get(header::CONTENT_TYPE) {
             let form_data = existing.as_mime(py).is_some_and(|mime| {
                 mime.type_() == mime::MULTIPART && mime.subtype() == mime::FORM_DATA
             });
@@ -70,15 +98,8 @@ impl Headers {
                 ));
             }
         }
-        let mut store: HeaderMap<PyHeaderValue> = HeaderMap::with_capacity(src.len() + 1);
-        for (name, value) in src.iter() {
-            store.append(name, value.clone_ref(py));
-        }
-        drop(src);
         store.insert(header::CONTENT_TYPE, PyHeaderValue::from_py(content_type)?);
-        Ok(Headers {
-            store: Mutex::new(store),
-        })
+        Ok(())
     }
 
     /// Appends all entries, converted to HTTP values, to `headers`.

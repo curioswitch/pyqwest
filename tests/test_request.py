@@ -127,6 +127,29 @@ def multipart_boundary_from_headers(headers: Headers) -> str:
     return content_type.removeprefix(prefix)
 
 
+@pytest.mark.parametrize("request_class", [Request, SyncRequest])
+def test_request_headers_copied(request_class: type[Request | SyncRequest]):
+    headers = Headers({"x-hello": "world"})
+    request = request_class(method="GET", url="https://example.com/", headers=headers)
+    headers["x-hello"] = "changed"
+    request.headers["x-added"] = "request"
+    assert request.headers == Headers({"x-hello": "world", "x-added": "request"})
+    assert headers == Headers({"x-hello": "changed"})
+
+
+@pytest.mark.parametrize("request_class", [Request, SyncRequest])
+def test_request_content_json_content_type_set(
+    request_class: type[Request | SyncRequest],
+):
+    request = request_class(
+        method="POST",
+        url="https://example.com/",
+        headers=Headers({"content-type": "application/vnd.api+json"}),
+        content={"hello": "world"},
+    )
+    assert request.headers.getall("content-type") == ["application/vnd.api+json"]
+
+
 def expected_multipart_body(boundary: str) -> bytes:
     return (
         f"--{boundary}\r\n"
@@ -333,7 +356,5 @@ async def test_request_json_content(mode: str):
 
     assert request.method == "POST"
     assert request.url == "https://example.com/api"
-    # Request represents input headers, JSON is appended during transport. So here
-    # we don't have it content type.
-    assert request.headers == {}
+    assert request.headers == {"content-type": "application/json"}
     assert content == b'{"key": "value"}'

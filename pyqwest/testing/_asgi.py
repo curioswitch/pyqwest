@@ -99,8 +99,6 @@ class ASGITransport(Transport):
         request_headers = Headers(request.headers.items())
         if "host" not in request_headers:
             request_headers["host"] = parsed_url.netloc
-        if request._json and "content-type" not in request_headers:  # noqa: SLF001
-            request_headers["content-type"] = "application/json"
 
         scope: HTTPScope = {
             "type": "http",
