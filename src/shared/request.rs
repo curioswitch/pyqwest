@@ -25,8 +25,6 @@ pub(crate) struct RequestHead {
     method: http::Method,
     url: reqwest::Url,
     headers: Py<Headers>,
-    /// Whether to append JSON content type header automatically.
-    json: bool,
 }
 
 impl RequestHead {
@@ -35,7 +33,6 @@ impl RequestHead {
         url: &str,
         headers: Py<Headers>,
         params: Option<Bound<'_, PyAny>>,
-        json: bool,
     ) -> PyResult<Self> {
         let method = http::Method::try_from(method)
             .map_err(|e| PyValueError::new_err(format!("Invalid HTTP method: {e}")))?;
@@ -60,7 +57,6 @@ impl RequestHead {
             method,
             url,
             headers,
-            json,
         })
     }
 
@@ -70,10 +66,6 @@ impl RequestHead {
             *req.version_mut() = http::Version::HTTP_3;
         }
         self.headers.get().append_to(py, req.headers_mut())?;
-        if self.json && !req.headers().contains_key(http::header::CONTENT_TYPE) {
-            req.headers_mut()
-                .insert(http::header::CONTENT_TYPE, CONTENT_TYPE_JSON);
-        }
         if let Some(timeout) = get_timeout(py)? {
             *req.timeout_mut() = Some(timeout);
         }
@@ -106,10 +98,6 @@ impl RequestHead {
 
     pub(crate) fn headers(&self, py: Python<'_>) -> Py<Headers> {
         self.headers.clone_ref(py)
-    }
-
-    pub(crate) fn json(&self) -> bool {
-        self.json
     }
 }
 
@@ -216,9 +204,12 @@ fn append_query_param(
     Ok(())
 }
 
+/// Encodes `value` as JSON if it is a dict, and sets a JSON content-type in
+/// `headers` if they have none.
 pub(crate) fn maybe_encode_json_content<'py>(
     py: Python<'py>,
     value: Option<&Bound<'py, PyAny>>,
+    headers: &mut Headers,
     constants: &Constants,
 ) -> PyResult<Option<Bound<'py, PyAny>>> {
     let Some(value) = value else {
@@ -228,17 +219,17 @@ pub(crate) fn maybe_encode_json_content<'py>(
         return Ok(None);
     }
     let json_str = constants.json_dumps.bind(py).call1((value,))?;
+    headers.set_default_content_type(CONTENT_TYPE_JSON);
     Ok(Some(json_str.cast::<PyString>()?.encode_utf8()?.into_any()))
 }
 
 /// If `value` is an instance of `multipart_class`, encodes it with
 /// `encode_fn`, a Python glue function returning a (content-type, bytes
-/// iterator) tuple, and replaces `headers` with a copy holding the
-/// content-type of the generated boundary.
+/// iterator) tuple, and sets the returned content-type in `headers`.
 pub(crate) fn maybe_encode_multipart_content<'py>(
     py: Python<'py>,
     value: Option<&Bound<'py, PyAny>>,
-    headers: &mut Py<Headers>,
+    headers: &mut Headers,
     multipart_class: &Py<PyAny>,
     encode_fn: &Py<PyAny>,
 ) -> PyResult<Option<Bound<'py, PyAny>>> {
@@ -251,11 +242,6 @@ pub(crate) fn maybe_encode_multipart_content<'py>(
     let encoded = encode_fn.bind(py).call1((value,))?;
     let content_type = encoded.get_item(0)?;
     let content = encoded.get_item(1)?;
-    *headers = Py::new(
-        py,
-        headers
-            .get()
-            .copy_with_content_type(py, content_type.cast::<PyString>()?)?,
-    )?;
+    headers.set_multipart_content_type(py, content_type.cast::<PyString>()?)?;
     Ok(Some(content))
 }

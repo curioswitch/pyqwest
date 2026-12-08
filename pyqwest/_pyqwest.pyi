@@ -730,9 +730,6 @@ class Request:
     def content(self) -> bytes | AsyncIterator[bytes]:
         """Returns an async iterator over the request content."""
 
-    @property
-    def _json(self) -> bool: ...
-
 @final
 class Response:
     """An HTTP response."""
@@ -1257,9 +1254,6 @@ class SyncRequest:
     @property
     def content(self) -> bytes | Iterator[bytes]:
         """Returns an iterator over the request content."""
-
-    @property
-    def _json(self) -> bool: ...
 
 @final
 class SyncResponse:

@@ -32,6 +32,7 @@ class App:
         self.status = [200]
         self.retry_after = ""
         self.read_content = b""
+        self.content_type: str | None = None
         self.count = 0
         self.timeouts = 0
         self.connection_errors = 0
@@ -57,6 +58,7 @@ class App:
         request_body = cast("WSGIInputStream", environ["wsgi.input"])
         content = request_body.read()
         self.read_content = content
+        self.content_type = environ.get("CONTENT_TYPE")
         headers = []
         if self.retry_after:
             headers.append(("retry-after", self.retry_after))
@@ -199,6 +201,15 @@ def test_retry_fixed_content(app: App, client: SyncClient) -> None:
     assert res.status == 200
     assert app.count == 2
     assert app.read_content == content
+
+
+def test_retry_json_content(app: App, client: SyncClient) -> None:
+    app.status = [500, 200]
+    res = client.put("http://localhost", content={"hello": "world"})
+    assert res.status == 200
+    assert app.count == 2
+    assert app.read_content == b'{"hello": "world"}'
+    assert app.content_type == "application/json"
 
 
 def test_retry_content_iterator(app: App, client: SyncClient) -> None:

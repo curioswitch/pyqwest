@@ -45,7 +45,7 @@ impl Request {
         py: Python<'py>,
         method: &str,
         url: &str,
-        headers: Option<Bound<'py, Headers>>,
+        headers: Option<&Bound<'py, Headers>>,
         content: Option<Bound<'py, PyAny>>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Self> {
@@ -53,7 +53,7 @@ impl Request {
             py,
             method,
             url,
-            headers,
+            headers.map(Bound::as_any),
             content,
             params,
             Constants::get(py)?,
@@ -83,11 +83,6 @@ impl Request {
             None => Ok(self.constants.empty_bytes.bind(py).clone().into_any()),
         }
     }
-
-    #[getter(_json)]
-    fn json_flag(&self) -> bool {
-        self.head.json()
-    }
 }
 
 impl Request {
@@ -95,32 +90,33 @@ impl Request {
         py: Python<'py>,
         method: &str,
         url: &str,
-        headers: Option<Bound<'py, Headers>>,
+        headers: Option<&Bound<'py, PyAny>>,
         content: Option<Bound<'py, PyAny>>,
         params: Option<Bound<'py, PyAny>>,
         constants: Constants,
     ) -> PyResult<Self> {
-        let mut headers = Headers::from_option(py, headers)?;
-        let (content, json) =
-            if let Some(content) = maybe_encode_json_content(py, content.as_ref(), &constants)? {
-                (Some(content), true)
-            } else if let Some(content) = maybe_encode_multipart_content(
-                py,
-                content.as_ref(),
-                &mut headers,
-                &constants.multipart_class,
-                &constants.multipart_content,
-            )? {
-                (Some(content), false)
-            } else {
-                (content, false)
-            };
+        let mut headers = Headers::copy_from(py, headers)?;
+        let content = if let Some(content) =
+            maybe_encode_json_content(py, content.as_ref(), &mut headers, &constants)?
+        {
+            Some(content)
+        } else if let Some(content) = maybe_encode_multipart_content(
+            py,
+            content.as_ref(),
+            &mut headers,
+            &constants.multipart_class,
+            &constants.multipart_content,
+        )? {
+            Some(content)
+        } else {
+            content
+        };
         let content: Option<Content> = match content {
             Some(content) => Some(Content::from_py(&content, &constants)?),
             None => None,
         };
         Ok(Self {
-            head: RequestHead::new(method, url, headers, params, json)?,
+            head: RequestHead::new(method, url, Py::new(py, headers)?, params)?,
             content,
             constants,
         })

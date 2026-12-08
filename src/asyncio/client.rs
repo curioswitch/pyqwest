@@ -2,7 +2,6 @@ use pyo3::prelude::*;
 
 use crate::asyncio::request::Request;
 use crate::asyncio::transport::{get_default_transport, HttpTransport};
-use crate::headers::Headers;
 use crate::shared::constants::Constants;
 
 enum Transport {
@@ -43,7 +42,7 @@ impl Client {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
         self.execute(py, "GET", url, headers, None, params)
@@ -54,7 +53,7 @@ impl Client {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         content: Option<Bound<'py, PyAny>>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
@@ -66,7 +65,7 @@ impl Client {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
         self.execute(py, "DELETE", url, headers, None, params)
@@ -77,7 +76,7 @@ impl Client {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
         self.execute(py, "HEAD", url, headers, None, params)
@@ -88,7 +87,7 @@ impl Client {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
         self.execute(py, "OPTIONS", url, headers, None, params)
@@ -99,7 +98,7 @@ impl Client {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         content: Option<Bound<'py, PyAny>>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
@@ -111,7 +110,7 @@ impl Client {
         &self,
         py: Python<'py>,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         content: Option<Bound<'py, PyAny>>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
@@ -124,13 +123,10 @@ impl Client {
         py: Python<'py>,
         method: &str,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         content: Option<Bound<'py, PyAny>>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let headers = headers
-            .map(|headers| Headers::coerce(py, &headers))
-            .transpose()?;
         let request = Request::new(
             py,
             method,
@@ -156,14 +152,19 @@ impl Client {
         py: Python<'py>,
         method: &str,
         url: &str,
-        headers: Option<Bound<'py, PyAny>>,
+        headers: Option<&Bound<'py, PyAny>>,
         content: Option<Bound<'py, PyAny>>,
         params: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let headers = headers
-            .map(|headers| Headers::coerce(py, &headers))
-            .transpose()?;
-        let request = Request::py_new(py, method, url, headers, content, params)?;
+        let request = Request::new(
+            py,
+            method,
+            url,
+            headers,
+            content,
+            params,
+            self.constants.clone(),
+        )?;
         match &self.transport {
             Transport::Http(transport) => transport.do_stream(py, &request),
             Transport::Custom(transport) => transport

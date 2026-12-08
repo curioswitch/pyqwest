@@ -60,6 +60,7 @@ class App:
         self.status = [200]
         self.retry_after = ""
         self.read_content = b""
+        self.content_type: bytes | None = None
         self.count = 0
         self.timeouts = 0
         self.connection_errors = 0
@@ -84,6 +85,7 @@ class App:
                 if not message.get("more_body", False):
                     break
         self.read_content = content
+        self.content_type = dict(scope["headers"]).get(b"content-type")
         headers = []
         if self.retry_after:
             headers.append((b"retry-after", self.retry_after.encode("utf-8")))
@@ -243,6 +245,16 @@ async def test_retry_fixed_content(app: App, client: Client) -> None:
     assert res.status == 200
     assert app.count == 2
     assert app.read_content == content
+
+
+@pytest.mark.anyio
+async def test_retry_json_content(app: App, client: Client) -> None:
+    app.status = [500, 200]
+    res = await client.put("http://localhost", content={"hello": "world"})
+    assert res.status == 200
+    assert app.count == 2
+    assert app.read_content == b'{"hello": "world"}'
+    assert app.content_type == b"application/json"
 
 
 @pytest.mark.anyio
