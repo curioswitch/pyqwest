@@ -40,6 +40,9 @@ reqwest = {
     "zstd",
   ]
 }
+# reqwest enables rustls without its default features, which drops rustls's
+# `prefer-post-quantum` default; turn it back on so X25519MLKEM768 is offered first.
+rustls = { version = "0.23.46", default-features = false, features = ["prefer-post-quantum"] }
 tokio = { version = "1.54.0", features = ["macros", "rt-multi-thread", "sync"] }
 tokio-stream = "0.1.19"
 url = "2.5.9"
