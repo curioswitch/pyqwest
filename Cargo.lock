@@ -1326,6 +1326,7 @@ dependencies = [
  "pyo3",
  "pyo3-build-config",
  "reqwest",
+ "rustls",
  "socket2",
  "tokio",
  "tokio-stream",
