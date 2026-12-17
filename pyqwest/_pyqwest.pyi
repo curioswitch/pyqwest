@@ -1379,9 +1379,16 @@ class FullResponse:
         The content-type header is not checked when using this method.
         """
 
-@final
 class ReadError(Exception):
     """An error representing a read error during response reading."""
+
+@final
+class DecodingError(ReadError):
+    """An error representing response content that failed to decode.
+
+    Raised when the content does not match its `Content-Encoding`, such as a
+    corrupt gzip stream.
+    """
 
 @final
 class WriteError(Exception):

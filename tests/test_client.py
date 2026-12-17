@@ -15,6 +15,7 @@ from anyio import to_thread
 
 from pyqwest import (
     Client,
+    DecodingError,
     FullResponse,
     Headers,
     HTTPVersion,
@@ -491,15 +492,37 @@ async def test_nihongo(client: Client | SyncClient, url: str) -> None:
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize("encoding", ["br", "gzip", "zstd", "identity"])
+@pytest.mark.parametrize(
+    ("encoding", "corrupt"),
+    [
+        ("br", False),
+        ("gzip", False),
+        ("zstd", False),
+        ("identity", False),
+        ("br", True),
+        ("gzip", True),
+        ("zstd", True),
+    ],
+)
 async def test_content_encoding(
-    client: Client | SyncClient, url: str, encoding: str
+    client: Client | SyncClient, url: str, encoding: str, *, corrupt: bool
 ) -> None:
     url = f"{url}/content-encoding"
-    if isinstance(client, SyncClient):
-        resp = await to_thread.run_sync(client.get, url, {"accept-encoding": encoding})
-    else:
-        resp = await client.get(url, {"accept-encoding": encoding})
+    if corrupt:
+        url += "?corrupt"
+
+    async def get() -> FullResponse:
+        if isinstance(client, SyncClient):
+            return await to_thread.run_sync(
+                client.get, url, {"accept-encoding": encoding}
+            )
+        return await client.get(url, {"accept-encoding": encoding})
+
+    if corrupt:
+        with pytest.raises(DecodingError):
+            await get()
+        return
+    resp = await get()
     assert resp.status == 200
     assert resp.content == b"Hello World!!!!!"
 

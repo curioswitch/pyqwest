@@ -91,6 +91,12 @@ TRUNCATED_CHUNKED_RESPONSE = (
 )
 """Ends without the terminating zero-length chunk."""
 
+CORRUPT_GZIP_RESPONSE = (
+    b"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: 14\r\n\r\n"
+    b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\xff\xff\xff\xff"
+)
+"""A gzip header followed by a deflate block of the reserved type."""
+
 
 class SyncRequestBody(Iterator[bytes]):
     _queue: Queue[bytes | None]
