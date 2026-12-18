@@ -561,8 +561,7 @@ dependencies = [
 [[package]]
 name = "h2"
 version = "0.4.21"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b634322c4924093fe6a6e05ecbe5717cd3c6014934455f4ae8e5cf14ba3264a8"
+source = "git+https://github.com/anuraaga/h2?branch=expose-initial-settings#16b75495d8149e4f05ab78c30818ddee2f826d88"
 dependencies = [
  "atomic-waker",
  "bytes",
@@ -743,8 +742,7 @@ checksum = "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87"
 [[package]]
 name = "hyper"
 version = "1.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0b4103e2402359816f712c8d94e2258d6a1af36030e67bdec27448b22526eb0c"
+source = "git+https://github.com/anuraaga/hyper?branch=expose-settings#3b7da47493ae9f9062a5f417a5e0d3c8f27bd864"
 dependencies = [
  "atomic-waker",
  "bytes",
@@ -779,8 +777,7 @@ dependencies = [
 [[package]]
 name = "hyper-util"
 version = "0.1.22"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "94af64f0498600fb68aac31ebe9a148489f3f12b989fc22072be2b82368e268a"
+source = "git+https://github.com/anuraaga/hyper-util?branch=connection-pool#1cec87a9810884bcbbb86dc878c7bce76e6b11b6"
 dependencies = [
  "base64",
  "bytes",
@@ -1407,7 +1404,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -1626,7 +1623,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2281,7 +2278,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2549,18 +2546,3 @@ dependencies = [
  "cc",
  "pkg-config",
 ]
-
-[[patch.unused]]
-name = "h2"
-version = "0.4.20"
-source = "git+https://github.com/anuraaga/h2?branch=expose-initial-settings#678c315b7614757031b124edd6385811bde4c304"
-
-[[patch.unused]]
-name = "hyper"
-version = "1.13.0"
-source = "git+https://github.com/anuraaga/hyper?branch=expose-settings#08e093281fc12a815fbd24476628bbaf561d652b"
-
-[[patch.unused]]
-name = "hyper-util"
-version = "0.1.21"
-source = "git+https://github.com/anuraaga/hyper-util?branch=connection-pool#04e3912dad5be9c86c69ff41d769125dc2f737f3"
