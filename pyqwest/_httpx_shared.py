@@ -15,6 +15,7 @@ from h2.errors import ErrorCodes
 from h2.events import StreamReset
 
 from pyqwest import (
+    DecodingError,
     Headers,
     ReadError,
     RemoteProtocolError,
@@ -80,6 +81,8 @@ class ObjectsFactory(Protocol[Req_contra, Resp_co]):
     ) -> Exception: ...
 
     def read_error(self, request: Req_contra | None, msg: str) -> Exception: ...
+
+    def decoding_error(self, request: Req_contra | None, msg: str) -> Exception: ...
 
     def write_error(self, request: Req_contra | None, msg: str) -> Exception: ...
 
@@ -470,6 +473,8 @@ def map_network_error(
 ) -> Exception:
     if isinstance(e, WriteError):
         return factory.write_error(request, str(e))
+    if isinstance(e, DecodingError):
+        return factory.decoding_error(request, str(e))
     return factory.read_error(request, str(e))
 
 

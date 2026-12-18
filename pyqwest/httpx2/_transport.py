@@ -70,6 +70,9 @@ class ObjectsFactory:
     def read_error(self, request: httpx2.Request | None, msg: str) -> Exception:
         return httpx2.ReadError(msg, request=request)
 
+    def decoding_error(self, request: httpx2.Request | None, msg: str) -> Exception:
+        return httpx2.DecodingError(msg, request=request)
+
     def write_error(self, request: httpx2.Request | None, msg: str) -> Exception:
         return httpx2.WriteError(msg, request=request)
 

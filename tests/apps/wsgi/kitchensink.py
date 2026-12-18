@@ -73,6 +73,9 @@ def _content_encoding(
             content = gzip.compress(content)
         case "zstd":
             content = zstd.compress(content)
+    if environ.get("QUERY_STRING") == "corrupt":
+        # Keep the start of the stream, then send bytes it cannot continue with.
+        content = content[:10] + b"\xff\xff\xff\xff"
     return [content]
 
 
