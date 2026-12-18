@@ -7,6 +7,7 @@ use pyo3::{
 use crate::shared::request::RequestStreamError;
 
 create_exception!(pyqwest, ReadError, PyException);
+create_exception!(pyqwest, DecodingError, ReadError);
 create_exception!(pyqwest, WriteError, PyException);
 create_exception!(pyqwest, TooManyRedirects, PyException);
 import_exception!(pyqwest._errors, ConnectTimeout);
@@ -42,6 +43,8 @@ pub fn from_reqwest(e: &reqwest::Error, msg: &str) -> PyErr {
         TooManyRedirects::new_err(msg)
     } else if e.is_request() {
         WriteError::new_err(msg)
+    } else if e.is_body() && is_decoding_error(e) {
+        DecodingError::new_err(msg)
     } else if e.is_body() {
         ReadError::new_err(msg)
     } else {
@@ -91,11 +94,27 @@ fn is_peer_protocol_violation(e: &reqwest::Error) -> bool {
     // io error underneath its body error, so the io error kind is what separates
     // malformed framing from the connection breaking. Reading the io error out of
     // the hyper error rather than the whole chain keeps response decoders, which
-    // sit outside hyper and fail with InvalidData on corrupt content, out of this.
+    // sit outside hyper and fail with io errors of their own, out of this.
     errors::find::<std::io::Error>(e).is_some_and(|e| {
         matches!(
             e.kind(),
             std::io::ErrorKind::InvalidInput | std::io::ErrorKind::UnexpectedEof
         )
     })
+}
+
+/// Reports whether the error was caused by response content that could not be
+/// decoded according to its `Content-Encoding`.
+///
+/// The decompression layer passes an error reading the body beneath it through
+/// unchanged, as a hyper error for HTTP/1 and HTTP/2 and a reqwest error for
+/// HTTP/3. Only the decoder itself fails with a bare io error, which reqwest may
+/// wrap in more than one of its own errors before it reaches us. The io error's
+/// kind depends on the codec: gzip reports `Other` for corrupt data, while brotli
+/// and zstd report `UnexpectedEof` for a stream the body ends before it is
+/// complete.
+fn is_decoding_error(e: &reqwest::Error) -> bool {
+    errors::iter::sources(e)
+        .find(|source| !source.is::<reqwest::Error>())
+        .is_some_and(<dyn std::error::Error>::is::<std::io::Error>)
 }

@@ -110,6 +110,9 @@ async def _content_encoding(
             content = gzip.compress(content)
         case "zstd":
             content = zstd.compress(content)
+    if scope["query_string"] == b"corrupt":
+        # Keep the start of the stream, then send bytes it cannot continue with.
+        content = content[:10] + b"\xff\xff\xff\xff"
     await send({"type": "http.response.body", "body": content, "more_body": False})
 
 
