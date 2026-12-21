@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   renovate:
-    uses: curioswitch/go-build/.github/workflows/export-renovate.yaml@cec22f577bcb2b4a72fee6a7d88e3c8041cb0f8b # v0.11.0
+    uses: curioswitch/go-build/.github/workflows/export-renovate.yaml@e151a96f399e0e8b3759eab1a06cd804b78fccab # v0.12.0
     with:
       github_app_id: "1047503"
     secrets:
