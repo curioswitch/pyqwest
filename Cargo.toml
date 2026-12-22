@@ -11,7 +11,7 @@ name = "pyqwest"
 [dependencies]
 arc-swap = "1.9.5"
 backoff = "0.4.0"
-brotli = "9.1.5"
+brotli = "9.1.6"
 bytes = "1.12.2"
 errors = "0.1.0"
 futures-core = "0.3.34"
@@ -43,7 +43,7 @@ reqwest = {
 # reqwest enables rustls without its default features, which drops rustls's
 # `prefer-post-quantum` default; turn it back on so X25519MLKEM768 is offered first.
 rustls = { version = "0.23.49", default-features = false, features = ["prefer-post-quantum"] }
-tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "sync"] }
+tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread", "sync"] }
 tokio-stream = "0.1.19"
 url = "2.5.9"
 zstd = "0.14.5"
@@ -52,7 +52,7 @@ zstd = "0.14.5"
 socket2 = { version = "0.6.7", features = ["all"] }
 
 [target.'cfg(unix)'.dev-dependencies]
-libc = "0.2.191"
+libc = "0.2.192"
 
 [build-dependencies]
 pyo3-build-config = { version = "0.30.1", features = ["resolve-config"] }
